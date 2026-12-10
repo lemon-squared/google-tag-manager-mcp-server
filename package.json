@@ -8,7 +8,8 @@
   "scripts": {
     "check": "ultracite check .",
     "format": "ultracite fix .",
-    "start": "bun packages/cli/src/index.ts"
+    "start": "bun packages/cli/src/index.ts",
+    "test": "bun test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

@@ -7,6 +7,8 @@
     "google-tag-manager-mcp": "./src/index.ts"
   },
   "dependencies": {
-    "@lemon-squared/google-tag-manager-mcp-core": "workspace:*"
+    "@lemon-squared/google-tag-manager-mcp-core": "workspace:*",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.4.3"
   }
 }

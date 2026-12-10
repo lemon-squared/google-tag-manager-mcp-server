@@ -1,6 +1,6 @@
 # Resume: Tag Manager MCP
 
-Scaffold only. No Google API calls, no OAuth app, and no published packages. Start from this file.
+Local stdio CLI is in place. No OAuth app and no published packages. Start from this file.
 
 The Analytics server is [lemon-squared/google-analytics-mcp](https://github.com/lemon-squared/google-analytics-mcp). Do not add GA4 tools here.
 
@@ -21,9 +21,10 @@ TypeScript, formatted with Ultracite. The local CLI keeps client container data 
 
 | Path | Package | Status |
 | --- | --- | --- |
-| `packages/core` | `@lemon-squared/google-tag-manager-mcp-core` | `GtmAuthProvider` only. Tools go here. |
-| `packages/cli` | `@lemon-squared/google-tag-manager-mcp` | Exits immediately and points at this file. |
-| `apps/worker` | not created | Hosted OAuth, after the CLI is in use. |
+| `packages/core` | `@lemon-squared/google-tag-manager-mcp-core` | Container tools, `gtm_guide`, and `gtm_signal_setup`. |
+| `packages/cli` | `@lemon-squared/google-tag-manager-mcp` | stdio MCP server. Credential is `GTM_CREDENTIALS`. |
+| `skills/google-tag-manager/SKILL.md` | Cursor skill | Short pointer at `gtm_guide`. Install the same file under `~/.cursor/skills/`. |
+| `apps/worker` | not created | Hosted OAuth, after the CLI is what Cursor uses for client projects. |
 
 `GtmAuthProvider.getAccessToken()` is the only auth seam. The CLI and a later worker both implement it. Tools never see how the token was obtained.
 
@@ -31,23 +32,13 @@ Credentials for the CLI, in order of preference for client work: a service accou
 
 When the CLI speaks MCP over stdio, user-level Cursor config is `~/.cursor/mcp.json` so every internal and client project can see it.
 
-### Tools to add
+### Tools
 
-- Accounts, containers, and workspaces
-- Tags, triggers, variables, templates, built-in variables, and folders
-- Versions, version headers, and environments
-- User permissions and Google tag config
-- Server container clients, destinations, transformations, and zones
-- Auth status
+Registered on the CLI: accounts, containers, workspaces, tags, triggers, variables, templates (including `.tpl` import), built-in variables, folders, versions, version headers, environments, user permissions, Google tag config, server-container clients, destinations, transformations, zones, auth status, `gtm_guide`, and `gtm_signal_setup`.
 
-### Signal-aware tools
+`gtm_signal_setup` imports the vendored [gtm-template-consent-mode](https://github.com/lemon-squared/gtm-template-consent-mode) `template.tpl` (commit `ac36e45e3b19cc0f2d7e08e36587ae02d75d2df5`), creates the Lemon Signal tag on Consent Initialization - All Pages, sets the cookie name, and requires `analytics_storage` on each Google tag. It does not publish.
 
-Add these after generic container edits work:
-
-- Import [gtm-template-consent-mode](https://github.com/lemon-squared/gtm-template-consent-mode) into a web container.
-- Create the Lemon Signal tag on a Consent Initialization trigger.
-- Require `analytics_storage` on the Google tag.
-- Later, import each `<vendor>-tag` into a server container and set Tag Execution Consent Settings.
+Server tags (Meta, Snap, TikTok, Reddit) are still not repos. Do not add them here until those repos exist.
 
 ## Business Profile MCP
 
@@ -73,9 +64,9 @@ Search Console, PageSpeed and CrUX, Ads, Bing Webmaster, IndexNow, the Indexing 
 
 ## Order of work
 
-1. Implement the container tools in `packages/core`, then make `packages/cli` an stdio MCP server.
-2. Add the Signal template tools on top of generic container edits.
-3. Add a hosted OAuth worker only after the local CLI is what Cursor uses for client projects.
+1. Container tools, `gtm_guide`, `gtm_signal_setup`, and the stdio CLI are in this repo.
+2. Use that CLI from `~/.cursor/mcp.json` on client projects before building a hosted worker.
+3. Add a hosted OAuth worker only after the local CLI is what Cursor uses for client projects. Same core, same guide. Leave the quota scheduler and snapshot cache until that worker is serving traffic.
 
 ## Constraints
 

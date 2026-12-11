@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "gtm": {
+      "url": "https://lemon-squared-gtm-mcp.lemonsquaredco.workers.dev/mcp"
+    }
+  }
+}

@@ -18,7 +18,13 @@
     {
       "includes": [
         "packages/core/src/tools/**",
-        "packages/core/src/utils/version-pagination-utils.ts"
+        "packages/core/src/utils/version-pagination-utils.ts",
+        "packages/core/src/utils/runtime.ts",
+        "packages/core/src/utils/list-snapshot-cache.ts",
+        "packages/core/src/utils/gtm-scheduled-adapter.ts",
+        "packages/core/src/utils/gtm-request-scheduler.ts",
+        "apps/worker/src/gtm-read-cache.ts",
+        "apps/worker/src/create-hosted-gtm-scheduler.ts"
       ],
       "linter": {
         "rules": {

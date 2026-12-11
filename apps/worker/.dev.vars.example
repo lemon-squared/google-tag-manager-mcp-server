@@ -1,0 +1,4 @@
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Optional. Limits the Google account chooser to this Workspace domain.
+# HOSTED_DOMAIN=

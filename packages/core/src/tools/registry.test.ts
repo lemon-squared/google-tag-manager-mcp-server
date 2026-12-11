@@ -83,7 +83,7 @@ describe("gtm mcp server", () => {
         JSON.stringify(
           listed.tools.find((tool) => tool.name === "gtm_tag")?.inputSchema
         )
-      ).not.toContain("fresh");
+      ).toContain("fresh");
     } finally {
       await harness.close();
     }

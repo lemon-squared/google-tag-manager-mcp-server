@@ -1,6 +1,6 @@
 # Resume: Tag Manager MCP
 
-Local stdio CLI is in place. No OAuth app and no published packages. Start from this file.
+Local stdio CLI is in place, and `apps/worker` serves the same tools over Google OAuth at `https://lemon-squared-gtm-mcp.lemonsquaredco.workers.dev/mcp`. No published packages. Start from this file.
 
 The Analytics server is [lemon-squared/google-analytics-mcp](https://github.com/lemon-squared/google-analytics-mcp). Do not add GA4 tools here.
 
@@ -24,9 +24,9 @@ TypeScript, formatted with Ultracite. The local CLI keeps client container data 
 | `packages/core` | `@lemon-squared/google-tag-manager-mcp-core` | Container tools, `gtm_guide`, and `gtm_signal_setup`. |
 | `packages/cli` | `@lemon-squared/google-tag-manager-mcp` | stdio MCP server. Credential is `GTM_CREDENTIALS`. |
 | `skills/google-tag-manager/SKILL.md` | Cursor skill | Short pointer at `gtm_guide`. Install the same file under `~/.cursor/skills/`. |
-| `apps/worker` | not created | Hosted OAuth, after the CLI is what Cursor uses for client projects. |
+| `apps/worker` | `@lemon-squared/google-tag-manager-mcp-worker` | Hosted at `https://lemon-squared-gtm-mcp.lemonsquaredco.workers.dev/mcp`. |
 
-`GtmAuthProvider.getAccessToken()` is the only auth seam. The CLI and a later worker both implement it. Tools never see how the token was obtained.
+`GtmAuthProvider.getAccessToken()` is the only auth seam. The CLI reads `GTM_CREDENTIALS`. The worker stores the Google access token and refresh token on the MCP grant. Tools never see how the token was obtained.
 
 Credentials for the CLI, in order of preference for client work: a service account key, a refresh token, or a short-lived access token. One environment variable. Do not put that value in a committed `.cursor/mcp.json`.
 
@@ -66,9 +66,9 @@ Search Console, PageSpeed and CrUX, Ads, Bing Webmaster, IndexNow, the Indexing 
 
 1. Container tools, `gtm_guide`, `gtm_signal_setup`, and the stdio CLI are in this repo.
 2. Use that CLI from `~/.cursor/mcp.json` on client projects before building a hosted worker.
-3. Add a hosted OAuth worker only after the local CLI is what Cursor uses for client projects. Same core, same guide. Leave the quota scheduler and snapshot cache until that worker is serving traffic.
+3. Hosted OAuth worker is deployed. Point a client at `https://lemon-squared-gtm-mcp.lemonsquaredco.workers.dev/mcp`.
 
 ## Constraints
 
 - Format with Ultracite (`bun run format`). The config extends `ultracite/biome/core`.
-- Keep client Google data on the local CLI until a hosted worker exists.
+- The local CLI keeps Google data on the machine that holds `GTM_CREDENTIALS`. The hosted worker stores the Google grant for the signed-in user.

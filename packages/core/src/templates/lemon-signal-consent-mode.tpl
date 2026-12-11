@@ -108,9 +108,12 @@ const getCookieValues = require("getCookieValues");
 const callInWindow = require("callInWindow");
 const gtagSet = require("gtagSet");
 const JSON = require("JSON");
+const createQueue = require("createQueue");
 
 const COOKIE_NAME = data.cookieName || "lemon_signal_consent";
 const LISTENER_GLOBAL = "LemonSignalAddConsentListener";
+const CONSENT_EVENT = "lemon_signal_consent";
+const pushToDataLayer = createQueue("dataLayer");
 
 const splitInput = (input) => {
   if (!input) return [];
@@ -137,7 +140,7 @@ const parseCommandData = (settings) => {
   return commandData;
 };
 
-const onUserConsent = (consent) => {
+const applyConsent = (consent) => {
   if (!consent) {
     return;
   }
@@ -156,6 +159,18 @@ const onUserConsent = (consent) => {
       : "denied",
     security_storage: consent.securityConsentGranted ? "granted" : "denied",
   });
+};
+
+const onChoice = (consent) => {
+  applyConsent(consent);
+  if (!(consent && consent.analyticsConsentGranted)) {
+    return;
+  }
+  if (!queryPermission("access_globals", "readwrite", "dataLayer")) {
+    log("Lemon Signal: missing dataLayer permission");
+    return;
+  }
+  pushToDataLayer({ event: CONSENT_EVENT });
 };
 
 const applyBuiltInDefaults = () => {
@@ -236,7 +251,7 @@ const restoreFromCookie = () => {
   }
   const settings = JSON.parse(cookieValues[0]);
   if (settings) {
-    onUserConsent(settings);
+    applyConsent(settings);
   }
 };
 
@@ -245,7 +260,7 @@ const registerListener = () => {
     log("Lemon Signal: missing execute permission for", LISTENER_GLOBAL);
     return;
   }
-  callInWindow(LISTENER_GLOBAL, onUserConsent);
+  callInWindow(LISTENER_GLOBAL, onChoice);
 };
 
 const main = () => {
@@ -342,6 +357,45 @@ ___WEB_PERMISSIONS___
                   {
                     "type": 8,
                     "boolean": true
+                  }
+                ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "dataLayer"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
                   }
                 ]
               }
@@ -680,6 +734,7 @@ scenarios:
     mock('updateConsentState', () => {});
     mock('getCookieValues', () => []);
     mock('callInWindow', () => {});
+    mock('createQueue', () => () => {});
     mock('gtagSet', () => {});
     mock('logToConsole', () => {});
 
@@ -691,7 +746,8 @@ scenarios:
 ___NOTES___
 
 Import into a WEB container as a TAG template.
-Trigger tags on Consent Initialization - All Pages.
+Trigger this tag on Consent Initialization - All Pages.
+A visitor choice pushes the data layer event lemon_signal_consent after consent is updated. A stored cookie does not. Fire measurement tags on that event as well as Initialization, and still require analytics_storage.
 Site must install window.LemonSignalAddConsentListener via @lemon-squared/signal.
 
 

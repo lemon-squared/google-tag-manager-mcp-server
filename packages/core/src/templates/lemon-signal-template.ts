@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import templateText from "./lemon-signal-consent-mode.tpl" with {
+  type: "text",
+};
 
 /** lemon-squared/gtm-template-consent-mode template.tpl at this commit. */
 export const LEMON_SIGNAL_TEMPLATE_SHA =
@@ -13,11 +13,5 @@ export const CONSENT_INITIALIZATION_TRIGGER_NAME =
   "Consent Initialization - All Pages";
 
 export function loadLemonSignalTemplate(): string {
-  return readFileSync(
-    join(
-      dirname(fileURLToPath(import.meta.url)),
-      "lemon-signal-consent-mode.tpl"
-    ),
-    "utf8"
-  );
+  return templateText;
 }

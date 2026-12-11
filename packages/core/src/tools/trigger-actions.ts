@@ -9,7 +9,6 @@ import {
   getServerGtmRuntime,
   getTagManagerClient,
   log,
-  paginateArray,
 } from "../utils/index";
 
 import Schema$Trigger = tagmanager_v2.Schema$Trigger;
@@ -55,6 +54,10 @@ export const triggerActions = (
           .describe(
             "The fingerprint for optimistic concurrency control. Required for 'update' and 'revert' actions."
           ),
+        fresh: z
+          .boolean()
+          .default(false)
+          .describe("Bypass the cached list snapshot. Applies only to list."),
         itemsPerPage: z
           .number()
           .min(1)
@@ -94,6 +97,7 @@ export const triggerActions = (
         fingerprint,
         page,
         itemsPerPage,
+        fresh,
       },
       extra
     ) => {
@@ -106,37 +110,19 @@ export const triggerActions = (
         getGtmRequestSignal(extra)
       );
       try {
-        const tagmanager = await getTagManagerClient(auth, invocation);
-
         if (action === "list") {
-          let all: Schema$Trigger[] = [];
-          let currentPageToken = "";
-
-          do {
-            const response =
-              await tagmanager.accounts.containers.workspaces.triggers.list({
-                pageToken: currentPageToken,
-                parent: `accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}`,
-              });
-            if (response.data.trigger) {
-              all = all.concat(response.data.trigger);
-            }
-            currentPageToken = response.data.nextPageToken || "";
-          } while (currentPageToken);
-
+          const result = await invocation.listPage(
+            `accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/triggers`,
+            fresh,
+            page,
+            itemsPerPage
+          );
           return {
-            content: [
-              {
-                text: JSON.stringify(
-                  paginateArray(all, page, itemsPerPage),
-                  null,
-                  2
-                ),
-                type: "text",
-              },
-            ],
+            content: [{ text: JSON.stringify(result, null, 2), type: "text" }],
           };
         }
+
+        const tagmanager = await getTagManagerClient(auth, invocation);
 
         switch (action) {
           case "create": {

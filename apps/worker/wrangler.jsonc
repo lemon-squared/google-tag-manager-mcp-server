@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lemon-squared-gtm-mcp",
+  "preview_urls": false,
+  "account_id": "64a48651f6eaf8331fd4f5eb9fc8e1cd",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "GTM_READ_CACHE", "class_name": "GtmReadCache" },
+      {
+        "name": "GTM_REQUEST_COORDINATOR",
+        "class_name": "GtmRequestCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GtmReadCache", "GtmRequestCoordinator"]
+    }
+  ],
+  "analytics_engine_datasets": [
+    { "binding": "GTM_USAGE", "dataset": "gtm_mcp_usage" }
+  ],
+  "vars": {
+    "GTM_SNAPSHOT_CACHE_ENABLED": "true",
+    "GTM_REQUEST_SCHEDULER_ENABLED": "true",
+    "GTM_QUOTA_PROJECT_ID": "lemon-squared"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "236dedde83cc4f17a0c51fb9ccb4b185"
+    }
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.tpl"],
+      "fallthrough": true
+    }
+  ]
+}
